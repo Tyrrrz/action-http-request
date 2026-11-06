@@ -60,6 +60,17 @@ const safeLookup = (hostname, options, callback) => {
 
 const safeLookupHandler = {
   prepareRequest: (options) => {
+    // When an HTTP(S)_PROXY applies, @actions/http-client already swapped in a `tunnel`
+    // package agent (by this point) that connects to the proxy and asks *it* to resolve and
+    // connect to the destination via CONNECT - neither `safeLookup` nor the literal-IP check
+    // below ever runs for that connection, so the real destination can't be validated here.
+    // `TunnelingAgent` instances carry `proxyOptions`; plain `http.Agent`/`https.Agent` don't.
+    // This check naturally respects NO_PROXY, since http-client already decided the agent
+    // based on it before calling this handler.
+    if (options.agent && "proxyOptions" in options.agent) {
+      throw new Error(`Requests to '${options.host}' via an HTTP(S) proxy are not allowed.`);
+    }
+
     options.lookup = safeLookup;
 
     // Node connects directly to a literal IP address (e.g. "169.254.169.254") without
