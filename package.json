@@ -1,10 +1,8 @@
 {
-  "name": "action-get-tag",
+  "name": "action-http-request",
+  "private": true,
   "type": "module",
   "main": "index.js",
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
     "build": "ncc build index.js -o dist --minify"
   },
@@ -14,7 +12,7 @@
   },
   "devDependencies": {
     "@vercel/ncc": "^0.45.0",
-    "prettier": "^3.9.9"
+    "prettier": "^3.9.10"
   },
   "resolutions": {
     "@actions/http-client": "4.0.1"
