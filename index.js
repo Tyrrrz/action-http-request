@@ -2,10 +2,11 @@
 import * as core from "@actions/core";
 import { HttpClient } from "@actions/http-client";
 import { delay } from "./utils/promise.js";
+import { safeLookupHandler } from "./utils/ssrf.js";
 import { toJson } from "./utils/json.js";
 
 const main = async () => {
-  const http = new HttpClient();
+  const http = new HttpClient(undefined, [safeLookupHandler]);
 
   // Get the inputs
   const inputs = {
@@ -22,6 +23,11 @@ const main = async () => {
   };
 
   core.info(`Inputs: ${toJson(inputs)}`);
+
+  const parsedUrl = new URL(inputs.url);
+  if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+    throw new Error(`URL '${inputs.url}' is not allowed.`);
+  }
 
   let remainingRetryCount = inputs.retryCount;
   while (true) {
